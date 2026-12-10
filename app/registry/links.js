@@ -25,6 +25,25 @@ export function directLink(route, section = null) {
   return readLink({ kind: "route", key: route, section });
 }
 
+function targetFor(route, section) {
+  return {
+    link: directLink(route.id, section?.id ?? null),
+    route,
+    section,
+    title: section ? route.title + " / " + section.title : route.title,
+    units: section?.units ?? route.units,
+  };
+}
+
+function declaredTargets(route, sectionId) {
+  if (!route.succession) return [];
+  if (sectionId) {
+    const entry = route.succession.sections.find(row => row.section === sectionId);
+    return entry?.to ?? [];
+  }
+  return route.succession.page.map(id => ({ route: id, section: null }));
+}
+
 export function resolveLink(catalog, raw) {
   const link = readLink(raw);
   const evidence = link.kind === "name" ? catalog.evidence(link.key) : [];
@@ -36,6 +55,7 @@ export function resolveLink(catalog, raw) {
     candidates,
     evidence: evidence.map(entry => entry.id),
     revision: catalog.data.revision,
+    succession: null,
   };
   if (candidates.length === 0) {
     return { ...base, status: "unknown", target: null };
@@ -44,18 +64,29 @@ export function resolveLink(catalog, raw) {
     return { ...base, status: "ambiguous", target: null };
   }
   const route = catalog.get(candidates[0]);
+  if (route.state === "retired") {
+    const declared = declaredTargets(route, link.section);
+    if (declared.length) {
+      const succession = {
+        from: route.id,
+        section: link.section,
+        declared: declared.map(target => destinationId({ key: target.route, section: target.section })),
+      };
+      if (declared.length !== 1) {
+        return { ...base, status: "succession-ambiguous", target: null, succession };
+      }
+      const target = declared[0];
+      const section = target.section
+        ? catalog.get(target.route).sections.find(entry => entry.id === target.section)
+        : null;
+      return { ...base, status: "resolved", target: targetFor(catalog.get(target.route), section), succession };
+    }
+  }
   const section = link.section
     ? route.sections.find(entry => entry.id === link.section)
     : null;
   if (link.section && !section) {
     return { ...base, status: "section-missing", target: null };
   }
-  const target = {
-    link: directLink(route.id, section?.id ?? null),
-    route,
-    section,
-    title: section ? route.title + " / " + section.title : route.title,
-    units: section?.units ?? route.units,
-  };
-  return { ...base, status: "resolved", target };
+  return { ...base, status: "resolved", target: targetFor(route, section) };
 }

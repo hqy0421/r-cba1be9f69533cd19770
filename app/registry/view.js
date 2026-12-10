@@ -55,6 +55,13 @@ function inspectForm(ui, route) {
     const details = decision.allowed
       ? [["目的地", decision.title], ["资料占用", decision.units]]
       : decision.reasons.map(reason => [reason, reasonLabel(reason)]);
+    if (decision.succession) {
+      const origin = decision.succession.from + (decision.succession.section ? "#" + decision.succession.section : "");
+      details.push(["承接来源", origin]);
+      if (decision.succession.declared.length > 1) {
+        details.push(["声明的承接去处", decision.succession.declared.join("、")]);
+      }
+    }
     outcome = group("column",
       group("spread", text(decisionText(decision)), decisionBadge(decision)),
       table(["核对项", "结果"], details, "暂无结果"),
@@ -87,6 +94,40 @@ function namesPane(ui, route) {
   }
   if (!terms.size) content.append(text("这个页面没有历史名称凭据。", "empty"));
   return panel("历史名称", content);
+}
+
+function successionPane(ui, route) {
+  const { catalog } = ui.session;
+  const succession = route.succession;
+  const content = element("div", "column");
+  const targetRow = target => {
+    const page = catalog.get(target.route);
+    const section = target.section
+      ? page?.sections.find(part => part.id === target.section)
+      : null;
+    const title = section ? page.title + " / " + section.title : page?.title ?? target.route;
+    return [
+      group("stack", element("strong", "", title), token(target.route + (target.section ? "#" + target.section : ""))),
+      page ? labelOf(page.state) : "未登记",
+    ];
+  };
+  if (succession?.page.length) {
+    content.append(folded(
+      "整页承接 · " + succession.page.length + " 处",
+      table(["承接页面", "当前状态"], succession.page.map(id => targetRow({ route: id, section: null })), "没有整页承接"),
+    ));
+  }
+  for (const entry of succession?.sections ?? []) {
+    const origin = route.sections.find(part => part.id === entry.section);
+    content.append(folded(
+      "章节承接 · " + (origin?.title ?? entry.section) + " · " + entry.to.length + " 处",
+      table(["承接去处", "当前状态"], entry.to.map(targetRow), "没有承接去处"),
+    ));
+  }
+  if (!content.children.length) {
+    content.append(text("这个页面没有登记承接关系。", "empty"));
+  }
+  return panel("承接登记", content);
 }
 
 function routeStateForm(ui, route) {
@@ -149,6 +190,7 @@ function descriptor(ui, route) {
     ),
     panel("用途和章节", scope, sections, routeStateForm(ui, route), inspectForm(ui, route)),
     panel("使用影响", buildUseTable(usage)),
+    successionPane(ui, route),
     namesPane(ui, route),
   );
 }

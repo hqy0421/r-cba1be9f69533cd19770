@@ -65,6 +65,13 @@ function citationCard(ui, article, row, index) {
   if (decision.allowed) {
     card.append(text("已核对至 " + decision.title + " · " + destinationId(decision.destination)));
   }
+  if (decision.succession) {
+    const origin = decision.succession.from + (decision.succession.section ? "#" + decision.succession.section : "");
+    const note = decision.succession.declared.length > 1
+      ? "登记了多个承接去处：" + decision.succession.declared.join("、")
+      : "沿登记的承接关系转自 " + origin;
+    card.append(text(note, "muted"));
+  }
   const move = step => ui.run(() => ui.session.moveCitation(article.id, citation.id, step));
   const controls = group("controls",
     button("上移", () => move(-1), { disabled: index === 0 }),

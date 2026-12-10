@@ -5,6 +5,7 @@ import { reviewBookmark, openReceipt } from "../history/shelf.js";
 
 function mentions(decision, routeId) {
   if (decision.request.kind === "route" && decision.request.key === routeId) return true;
+  if (decision.destination?.key === routeId) return true;
   return decision.candidates.includes(routeId);
 }
 

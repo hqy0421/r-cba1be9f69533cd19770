@@ -5,7 +5,7 @@ import { Catalog } from "../app/registry/catalog.js";
 import { resolveLink } from "../app/registry/links.js";
 import { contextFor } from "../app/policy/scope.js";
 import { inspectLink } from "../app/policy/decision.js";
-import { reviewArticle, latestEdition } from "../app/help/publication.js";
+import { reviewArticle, issueArticle, latestEdition } from "../app/help/publication.js";
 import { checkEditionContinuity } from "../app/help/continuity.js";
 import { reviewPacket, shipmentManifest } from "../app/packet/delivery.js";
 import { reviewStoredDelivery } from "../app/packet/revalidation.js";
@@ -80,11 +80,131 @@ test("an optional help reference can be omitted while a required retired referen
   const first = desk.publish("first-day");
   assert.equal(first.ok, true);
   assert.equal(first.edition.omitted[0].id, "notices");
-  const retired = desk.state.articles.find(row => row.id === "archive-note");
-  const review = reviewArticle(desk.catalog, retired);
+  desk.changeRoute("orientation", "retired", "演示结束下架");
+  const draft = {
+    id: "retro-note",
+    title: "退役页核对",
+    summary: "整页退役且没有承接登记。",
+    version: 1,
+    scope,
+    citations: [{ id: "demo", label: "演示步骤", required: true, link: link("orientation", "steps") }],
+  };
+  const review = reviewArticle(desk.catalog, draft);
   assert.equal(review.publishable, false);
-  assert.equal(review.entries.length, 1);
+  assert.equal(review.entries.length, 0);
   assert.deepEqual(review.blockers[0].reasons, ["retired"]);
+});
+
+test("a section reference with a unique registered successor is issued through the succession", () => {
+  const desk = session();
+  const draft = desk.state.articles.find(row => row.id === "archive-note");
+  const review = reviewArticle(desk.catalog, draft);
+  const decision = review.rows.find(row => row.citation.id === "archive").decision;
+  assert.equal(decision.allowed, true);
+  assert.deepEqual(decision.destination, link("term-archive", "terms"));
+  assert.equal(decision.succession.from, "last-guide");
+  assert.equal(decision.succession.section, "terms");
+  assert.deepEqual(decision.succession.declared, ["term-archive#terms"]);
+  const published = desk.publish("archive-note");
+  assert.equal(published.ok, true);
+  assert.deepEqual(published.edition.entries[0].destination, link("term-archive", "terms"));
+  const continuity = checkEditionContinuity(desk.catalog, published.edition);
+  assert.equal(continuity.status, "clear");
+  assert.equal(continuity.shifted.length, 0);
+});
+
+test("an old name resolves through the succession registered on the retired page", () => {
+  const catalog = new Catalog(initial.catalog);
+  const finding = resolveLink(catalog, link("old-terms", "terms", "name"));
+  assert.equal(finding.status, "resolved");
+  assert.deepEqual(finding.target.link, link("term-archive", "terms"));
+  assert.equal(finding.succession.from, "last-guide");
+});
+
+test("a whole-page reference is held when page succession is not unique, even if a section has one", () => {
+  const desk = session();
+  const sectionDecision = inspectLink(desk.catalog, link("last-guide", "terms"), contextFor("help", scope));
+  assert.equal(sectionDecision.allowed, true);
+  const draft = {
+    id: "old-guide",
+    title: "旧导览索引",
+    summary: "整页引用退役页。",
+    version: 1,
+    scope,
+    citations: [{ id: "whole", label: "旧导览", required: true, link: link("last-guide") }],
+  };
+  const review = reviewArticle(desk.catalog, draft);
+  assert.equal(review.publishable, false);
+  assert.deepEqual(review.blockers[0].reasons, ["succession-ambiguous"]);
+  assert.deepEqual(review.rows[0].decision.succession.declared, ["term-archive", "tour-archive"]);
+  const attempt = issueArticle(desk.catalog, draft, desk.state.editions);
+  assert.equal(attempt.ok, false);
+  assert.equal(desk.state.editions.length, 0);
+});
+
+test("multiple declared successors are never narrowed down by reader scope", () => {
+  const raw = structuredClone(initial.catalog);
+  raw.routes.find(row => row.id === "last-guide").succession.page = ["term-archive", "staff-handbook"];
+  const catalog = new Catalog(raw);
+  const decision = inspectLink(catalog, link("last-guide"), contextFor("help", scope));
+  assert.equal(decision.allowed, false);
+  assert.deepEqual(decision.reasons, ["succession-ambiguous"]);
+});
+
+test("a whole-page reference follows a unique registered page successor", () => {
+  const raw = structuredClone(initial.catalog);
+  raw.routes.find(row => row.id === "last-guide").succession.page = ["term-archive"];
+  const catalog = new Catalog(raw);
+  const decision = inspectLink(catalog, link("last-guide"), contextFor("help", scope));
+  assert.equal(decision.allowed, true);
+  assert.deepEqual(decision.destination, link("term-archive"));
+  assert.equal(decision.units, 2);
+});
+
+test("a whole-page reference is held even when only a section succession exists", () => {
+  const raw = structuredClone(initial.catalog);
+  raw.routes.find(row => row.id === "last-guide").succession.page = [];
+  const catalog = new Catalog(raw);
+  const sectionDecision = inspectLink(catalog, link("last-guide", "terms"), contextFor("help", scope));
+  assert.equal(sectionDecision.allowed, true);
+  const pageDecision = inspectLink(catalog, link("last-guide"), contextFor("help", scope));
+  assert.deepEqual(pageDecision.reasons, ["retired"]);
+});
+
+test("a section without a declared successor stays on the retired page", () => {
+  const raw = structuredClone(initial.catalog);
+  raw.routes.find(row => row.id === "last-guide").succession.sections = [];
+  const catalog = new Catalog(raw);
+  const decision = inspectLink(catalog, link("last-guide", "terms"), contextFor("help", scope));
+  assert.deepEqual(decision.reasons, ["retired"]);
+});
+
+test("succession declarations are checked against the registry", () => {
+  const missingRoute = structuredClone(initial.catalog);
+  missingRoute.routes.find(row => row.id === "last-guide").succession.page.push("unknown-page");
+  assert.throws(() => new Catalog(missingRoute), /承接页面未登记/);
+  const missingSection = structuredClone(initial.catalog);
+  missingSection.routes.find(row => row.id === "last-guide").succession.sections[0].to[0].section = "missing";
+  assert.throws(() => new Catalog(missingSection), /承接章节未登记/);
+  const selfTarget = structuredClone(initial.catalog);
+  selfTarget.routes.find(row => row.id === "last-guide").succession.page = ["last-guide"];
+  assert.throws(() => new Catalog(selfTarget), /不能指向自身/);
+  const unknownOrigin = structuredClone(initial.catalog);
+  unknownOrigin.routes.find(row => row.id === "last-guide").succession.sections[0].section = "missing";
+  assert.throws(() => new Catalog(unknownOrigin), /原章节未登记/);
+});
+
+test("packet sealing ships the successor destination pinned in the formal edition", () => {
+  const desk = session();
+  desk.publish("archive-note");
+  desk.revisePlan("reader-kit", { articles: ["archive-note"] });
+  const result = desk.seal("reader-kit");
+  assert.equal(result.ok, true);
+  const keys = result.shipment.items.map(item => item.key).sort();
+  assert.deepEqual(keys, ["service-log#find", "term-archive#terms"]);
+  const document = shipmentManifest(result.shipment).documents.find(row => row.page === "term-archive");
+  assert.equal(document.section, "terms");
+  assert.equal(document.sources[0].article, "archive-note");
 });
 
 test("a draft cannot substitute for a published article in packet compilation", () => {

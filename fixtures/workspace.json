@@ -2,7 +2,7 @@
   "format": "redirect-budget-workspace-1",
   "sequence": 0,
   "catalog": {
-    "revision": 7,
+    "revision": 8,
     "routes": [
       {
         "id": "welcome",
@@ -147,7 +147,24 @@
           "help",
           "packet",
           "shelf"
-        ]
+        ],
+        "succession": {
+          "page": [
+            "term-archive",
+            "tour-archive"
+          ],
+          "sections": [
+            {
+              "section": "terms",
+              "to": [
+                {
+                  "route": "term-archive",
+                  "section": "terms"
+                }
+              ]
+            }
+          ]
+        }
       },
       {
         "id": "orientation",
@@ -203,6 +220,52 @@
         "sections": [],
         "state": "active",
         "readers": [
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "term-archive",
+        "title": "术语存档",
+        "area": "manual",
+        "units": 2,
+        "sections": [
+          {
+            "id": "terms",
+            "title": "旧术语归档",
+            "units": 1
+          }
+        ],
+        "state": "active",
+        "readers": [
+          "public",
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "tour-archive",
+        "title": "导览回顾",
+        "area": "manual",
+        "units": 2,
+        "sections": [
+          {
+            "id": "highlights",
+            "title": "精选回顾",
+            "units": 1
+          }
+        ],
+        "state": "active",
+        "readers": [
+          "public",
           "staff"
         ],
         "channels": [

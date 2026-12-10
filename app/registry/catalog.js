@@ -1,4 +1,4 @@
-import { caption, choice, identifier, integer, list, record, uniqueRows, oneOfRows, InputError } from "./fields.js";
+import { caption, choice, identifier, identifiers, integer, list, record, uniqueRows, oneOfRows, InputError } from "./fields.js";
 
 export const CHANNELS = Object.freeze(["help", "packet", "shelf"]);
 export const READERS = Object.freeze(["public", "staff"]);
@@ -26,6 +26,46 @@ function sectionRow(raw) {
   };
 }
 
+function successionTargetRow(raw) {
+  record(raw, "承接去处");
+  return {
+    route: identifier(raw.route, "承接页面"),
+    section: raw.section === null || raw.section === undefined || raw.section === ""
+      ? null
+      : identifier(raw.section, "承接章节"),
+  };
+}
+
+function sectionSuccessionRow(raw) {
+  record(raw, "章节承接");
+  const to = list(raw.to, "承接去处", 20).map(successionTargetRow);
+  if (to.length === 0) {
+    throw new InputError("章节承接", "需要至少一个承接去处");
+  }
+  const keys = to.map(target => target.route + "#" + (target.section ?? ""));
+  if (new Set(keys).size !== keys.length) {
+    throw new InputError("章节承接", "承接去处重复");
+  }
+  return {
+    section: identifier(raw.section, "原章节"),
+    to,
+  };
+}
+
+function successionRow(raw) {
+  record(raw, "承接登记");
+  const page = identifiers(raw.page ?? [], "整页承接", 20);
+  const sections = uniqueRows(
+    list(raw.sections ?? [], "章节承接", 50).map(sectionSuccessionRow),
+    "章节承接",
+    "section",
+  );
+  if (page.length === 0 && sections.length === 0) {
+    throw new InputError("承接登记", "需要至少一处承接去处");
+  }
+  return { page, sections };
+}
+
 export function routeRow(raw) {
   record(raw, "路由");
   return {
@@ -37,6 +77,9 @@ export function routeRow(raw) {
     channels: options(raw.channels, "允许用途", CHANNELS),
     units: integer(raw.units, "整页占用", 1, 99),
     sections: uniqueRows(list(raw.sections, "章节", 50).map(sectionRow), "章节"),
+    succession: raw.succession === null || raw.succession === undefined
+      ? null
+      : successionRow(raw.succession),
   };
 }
 
@@ -55,10 +98,38 @@ export function readCatalog(raw) {
   record(raw, "登记册");
   const routes = uniqueRows(list(raw.routes, "页面").map(routeRow), "页面");
   const names = uniqueRows(list(raw.names, "名称凭据").map(nameRow), "凭据");
-  const knownRoutes = new Set(routes.map(route => route.id));
+  const knownRoutes = new Map(routes.map(route => [route.id, route]));
   for (const entry of names) {
     if (!knownRoutes.has(entry.route)) {
       throw new InputError("名称凭据 " + entry.id, "对应页面未登记");
+    }
+  }
+  for (const route of routes) {
+    if (!route.succession) continue;
+    const field = "承接登记 " + route.id;
+    const sections = new Set(route.sections.map(part => part.id));
+    const checkTarget = target => {
+      if (target.route === route.id) {
+        throw new InputError(field, "承接去处不能指向自身");
+      }
+      const destination = knownRoutes.get(target.route);
+      if (!destination) {
+        throw new InputError(field, "承接页面未登记 " + target.route);
+      }
+      if (target.section && !destination.sections.some(part => part.id === target.section)) {
+        throw new InputError(field, "承接章节未登记 " + target.route + "#" + target.section);
+      }
+    };
+    for (const target of route.succession.page) {
+      checkTarget({ route: target, section: null });
+    }
+    for (const entry of route.succession.sections) {
+      if (!sections.has(entry.section)) {
+        throw new InputError(field, "原章节未登记 " + entry.section);
+      }
+      for (const target of entry.to) {
+        checkTarget(target);
+      }
     }
   }
   return {
