@@ -1,0 +1,581 @@
+{
+  "format": "redirect-budget-workspace-1",
+  "sequence": 0,
+  "catalog": {
+    "revision": 7,
+    "routes": [
+      {
+        "id": "welcome",
+        "title": "入门导览",
+        "area": "manual",
+        "units": 4,
+        "sections": [
+          {
+            "id": "start",
+            "title": "开始使用",
+            "units": 2
+          },
+          {
+            "id": "terms",
+            "title": "用语约定",
+            "units": 1
+          },
+          {
+            "id": "tour",
+            "title": "界面导览",
+            "units": 2
+          }
+        ],
+        "state": "active",
+        "readers": [
+          "public",
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "delivery",
+        "title": "资料领取",
+        "area": "service",
+        "units": 4,
+        "sections": [
+          {
+            "id": "index",
+            "title": "领取清单",
+            "units": 2
+          },
+          {
+            "id": "hours",
+            "title": "开放时段",
+            "units": 1
+          }
+        ],
+        "state": "active",
+        "readers": [
+          "public",
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "paper-copy",
+        "title": "柜台手册",
+        "area": "service",
+        "units": 5,
+        "sections": [
+          {
+            "id": "index",
+            "title": "领取清单",
+            "units": 2
+          }
+        ],
+        "state": "active",
+        "readers": [
+          "public",
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "staff-handbook",
+        "title": "值班手册",
+        "area": "office",
+        "units": 5,
+        "sections": [
+          {
+            "id": "handover",
+            "title": "交接说明",
+            "units": 2
+          }
+        ],
+        "state": "active",
+        "readers": [
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "notice-board",
+        "title": "日常通知",
+        "area": "service",
+        "units": 2,
+        "sections": [],
+        "state": "active",
+        "readers": [
+          "public",
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "shelf"
+        ]
+      },
+      {
+        "id": "last-guide",
+        "title": "旧导览存档",
+        "area": "manual",
+        "units": 4,
+        "sections": [
+          {
+            "id": "terms",
+            "title": "曾用术语",
+            "units": 1
+          }
+        ],
+        "state": "retired",
+        "readers": [
+          "public",
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "orientation",
+        "title": "新手演示",
+        "area": "manual",
+        "units": 3,
+        "sections": [
+          {
+            "id": "steps",
+            "title": "演示步骤",
+            "units": 1
+          }
+        ],
+        "state": "paused",
+        "readers": [
+          "public",
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "service-log",
+        "title": "服务记录说明",
+        "area": "service",
+        "units": 4,
+        "sections": [
+          {
+            "id": "find",
+            "title": "查找记录",
+            "units": 2
+          }
+        ],
+        "state": "active",
+        "readers": [
+          "public",
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      },
+      {
+        "id": "office-directory",
+        "title": "内务通讯录",
+        "area": "office",
+        "units": 4,
+        "sections": [],
+        "state": "active",
+        "readers": [
+          "staff"
+        ],
+        "channels": [
+          "help",
+          "packet",
+          "shelf"
+        ]
+      }
+    ],
+    "names": [
+      {
+        "id": "guide-01",
+        "term": "start-here",
+        "route": "welcome",
+        "ledger": "handbook",
+        "note": "纸本导览"
+      },
+      {
+        "id": "guide-02",
+        "term": "start-here",
+        "route": "welcome",
+        "ledger": "service-desk",
+        "note": "服务台旧称"
+      },
+      {
+        "id": "pick-01",
+        "term": "get-copy",
+        "route": "delivery",
+        "ledger": "handbook",
+        "note": "导览手册用语"
+      },
+      {
+        "id": "pick-02",
+        "term": "get-copy",
+        "route": "paper-copy",
+        "ledger": "service-desk",
+        "note": "柜台独立印刷版"
+      },
+      {
+        "id": "old-01",
+        "term": "old-terms",
+        "route": "last-guide",
+        "ledger": "handbook",
+        "note": "已退役旧索引"
+      },
+      {
+        "id": "office-01",
+        "term": "late-duty",
+        "route": "staff-handbook",
+        "ledger": "night-shift",
+        "note": "早期班次手册"
+      },
+      {
+        "id": "rec-01",
+        "term": "log-book",
+        "route": "service-log",
+        "ledger": "service-desk",
+        "note": "服务记录旧称"
+      }
+    ]
+  },
+  "articles": [
+    {
+      "id": "first-day",
+      "title": "第一天的服务指南",
+      "summary": "供读者核对入门步骤、资料领取清单和日常通知。",
+      "citations": [
+        {
+          "id": "orientation",
+          "label": "入门步骤",
+          "link": {
+            "kind": "name",
+            "key": "start-here",
+            "section": "start"
+          },
+          "required": true
+        },
+        {
+          "id": "pickup",
+          "label": "领取清单",
+          "link": {
+            "kind": "route",
+            "key": "delivery",
+            "section": "index"
+          },
+          "required": true
+        },
+        {
+          "id": "notices",
+          "label": "日常通知",
+          "link": {
+            "kind": "route",
+            "key": "notice-board",
+            "section": null
+          },
+          "required": false
+        }
+      ],
+      "scope": {
+        "reader": "public",
+        "areas": [
+          "manual",
+          "service"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "front-desk",
+      "title": "柜台领取说明",
+      "summary": "固定保留领取清单；开放时段随登记册更新。",
+      "citations": [
+        {
+          "id": "list",
+          "label": "领取清单",
+          "link": {
+            "kind": "route",
+            "key": "delivery",
+            "section": "index"
+          },
+          "required": true
+        },
+        {
+          "id": "hours",
+          "label": "开放时段",
+          "link": {
+            "kind": "route",
+            "key": "delivery",
+            "section": "hours"
+          },
+          "required": false
+        },
+        {
+          "id": "words",
+          "label": "用语约定",
+          "link": {
+            "kind": "route",
+            "key": "welcome",
+            "section": "terms"
+          },
+          "required": false
+        }
+      ],
+      "scope": {
+        "reader": "public",
+        "areas": [
+          "manual",
+          "service"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "night-duty",
+      "title": "夜班交接",
+      "summary": "夜班值班人员使用的内部参考。",
+      "citations": [
+        {
+          "id": "handover",
+          "label": "值班交接",
+          "link": {
+            "kind": "route",
+            "key": "staff-handbook",
+            "section": "handover"
+          },
+          "required": true
+        },
+        {
+          "id": "pickup",
+          "label": "领取清单",
+          "link": {
+            "kind": "route",
+            "key": "delivery",
+            "section": "index"
+          },
+          "required": true
+        }
+      ],
+      "scope": {
+        "reader": "staff",
+        "areas": [
+          "manual",
+          "service",
+          "office"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "archive-note",
+      "title": "旧版条目更正",
+      "summary": "重新签发前需核对旧目录名称。",
+      "citations": [
+        {
+          "id": "archive",
+          "label": "曾用术语",
+          "link": {
+            "kind": "name",
+            "key": "old-terms",
+            "section": "terms"
+          },
+          "required": true
+        },
+        {
+          "id": "find",
+          "label": "查找记录",
+          "link": {
+            "kind": "name",
+            "key": "log-book",
+            "section": "find"
+          },
+          "required": false
+        }
+      ],
+      "scope": {
+        "reader": "public",
+        "areas": [
+          "manual",
+          "service"
+        ]
+      },
+      "version": 1
+    }
+  ],
+  "editions": [],
+  "plans": [
+    {
+      "id": "starter-kit",
+      "title": "入门资料包",
+      "scope": {
+        "reader": "public",
+        "areas": [
+          "manual",
+          "service"
+        ]
+      },
+      "budget": 6,
+      "articles": [
+        "first-day",
+        "front-desk"
+      ],
+      "version": 1
+    },
+    {
+      "id": "night-kit",
+      "title": "夜班交付资料",
+      "scope": {
+        "reader": "staff",
+        "areas": [
+          "manual",
+          "service",
+          "office"
+        ]
+      },
+      "budget": 4,
+      "articles": [
+        "night-duty"
+      ],
+      "version": 1
+    },
+    {
+      "id": "reader-kit",
+      "title": "读者自助资料",
+      "scope": {
+        "reader": "public",
+        "areas": [
+          "manual",
+          "service"
+        ]
+      },
+      "budget": 3,
+      "articles": [
+        "first-day"
+      ],
+      "version": 1
+    }
+  ],
+  "shipments": [],
+  "history": {
+    "bookmarks": [
+      {
+        "id": "begin-card",
+        "label": "入门导览卡",
+        "ledger": "handbook",
+        "generation": 2,
+        "link": {
+          "kind": "name",
+          "key": "start-here",
+          "section": "start"
+        },
+        "scope": {
+          "reader": "public",
+          "areas": [
+            "manual",
+            "service"
+          ]
+        }
+      },
+      {
+        "id": "counter-card",
+        "label": "资料领取卡",
+        "ledger": "service-desk",
+        "generation": 1,
+        "link": {
+          "kind": "name",
+          "key": "get-copy",
+          "section": "index"
+        },
+        "scope": {
+          "reader": "public",
+          "areas": [
+            "manual",
+            "service"
+          ]
+        }
+      },
+      {
+        "id": "attic-note",
+        "label": "旧术语卡",
+        "ledger": "handbook",
+        "generation": 1,
+        "link": {
+          "kind": "name",
+          "key": "old-terms",
+          "section": "terms"
+        },
+        "scope": {
+          "reader": "public",
+          "areas": [
+            "manual",
+            "service"
+          ]
+        }
+      },
+      {
+        "id": "shift-card",
+        "label": "夜班交接卡",
+        "ledger": "night-shift",
+        "generation": 3,
+        "link": {
+          "kind": "name",
+          "key": "late-duty",
+          "section": "handover"
+        },
+        "scope": {
+          "reader": "staff",
+          "areas": [
+            "manual",
+            "service",
+            "office"
+          ]
+        }
+      },
+      {
+        "id": "old-list",
+        "label": "服务台记录卡",
+        "ledger": "service-desk",
+        "generation": 2,
+        "link": {
+          "kind": "route",
+          "key": "service-log",
+          "section": "find"
+        },
+        "scope": {
+          "reader": "public",
+          "areas": [
+            "manual",
+            "service"
+          ]
+        }
+      }
+    ],
+    "receipts": []
+  },
+  "events": []
+}

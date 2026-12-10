@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles/workbench.css">
+  <title>RedirectBudget</title>
+</head>
+<body>
+  <a class="skip" href="#workbench">跳至业务内容</a>
+  <header class="masthead">
+    <div class="shell masthead-content">
+      <div class="brand">RedirectBudget</div>
+      <h1>本站目的地治理台</h1>
+    </div>
+  </header>
+  <div class="shell">
+    <nav id="primary-nav" class="tabs" aria-label="工作台导航">
+      <a href="#home">概况</a>
+      <a href="#help">帮助文章</a>
+      <a href="#packet">资料编排</a>
+      <a href="#deliveries">交付复审</a>
+      <a href="#history">历史书签</a>
+      <a href="#shelf">认领复查</a>
+      <a href="#catalog">登记册</a>
+      <a href="#continuity">正式版复查</a>
+      <a href="#audit">业务流水</a>
+      <a href="#backup">工作副本</a>
+    </nav>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <main id="workbench" tabindex="-1">
+      <p>正在读取本站登记册…</p>
+      <noscript>此工作台需要启用 JavaScript。</noscript>
+    </main>
+  </div>
+  <script type="module" src="./app/desk/main.js"></script>
+</body>
+</html>
